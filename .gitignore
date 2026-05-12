@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.python-version
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Data (regenerable desde el CSV con `python ingest.py`)
+data/raw/listings.csv
+data/raw/*.csv.gz
+data/airbnb_cdmx_demo.db
+data/*.db-journal
+data/chroma/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -34,6 +34,7 @@ python -m venv .venv
 # 2. Configurar credenciales
 cp .env.example .env
 # editar .env y pegar OPENAI_API_KEY
+# (para la cuenta de CSI: OPENAI_API_KEY_CSI=... y OPENAI_KEY_ACTIVA=csi)
 
 # 3. (Sólo la 1ª vez) regenerar la DB desde el CSV y entrenar Vanna
 .venv/Scripts/python.exe ingest.py

@@ -20,6 +20,27 @@ CHROMA_PATH = ROOT / "data" / "chroma"
 
 load_dotenv(ROOT / ".env")
 
+# OPENAI_KEY_ACTIVA elige entre la clave personal (OPENAI_API_KEY, por defecto) y la de CSI
+# (OPENAI_API_KEY_CSI). Si la elegida falta se falla en vez de usar la otra: hacerlo en
+# silencio cobraría a la cuenta equivocada.
+_VARS_CLAVE = {"personal": "OPENAI_API_KEY", "csi": "OPENAI_API_KEY_CSI"}
+OPENAI_KEY_ACTIVA = os.getenv("OPENAI_KEY_ACTIVA", "personal").strip().lower()
+
+
+def _clave_openai() -> str:
+    if OPENAI_KEY_ACTIVA not in _VARS_CLAVE:
+        raise RuntimeError(
+            f"OPENAI_KEY_ACTIVA debe ser 'personal' o 'csi', no {OPENAI_KEY_ACTIVA!r}"
+        )
+    var = _VARS_CLAVE[OPENAI_KEY_ACTIVA]
+    key = os.getenv(var)
+    if not key:
+        raise RuntimeError(
+            f"OPENAI_KEY_ACTIVA={OPENAI_KEY_ACTIVA} pero {var} no está definido. "
+            "Copia .env.example a .env y agrega la API key."
+        )
+    return key
+
 
 class AirBI_Vanna(ChromaDB_VectorStore, OpenAI_Chat):
     def __init__(self, config: dict | None = None) -> None:
@@ -29,19 +50,14 @@ class AirBI_Vanna(ChromaDB_VectorStore, OpenAI_Chat):
         # GPT-5 sólo acepta temperature=1; modelos anteriores ignoran este valor sin problema.
         config.setdefault("temperature", 1)
         if "api_key" not in config:
-            key = os.getenv("OPENAI_API_KEY")
-            if not key:
-                raise RuntimeError(
-                    "OPENAI_API_KEY no está definido. Copia .env.example a "
-                    ".env y agrega tu API key."
-                )
-            config["api_key"] = key
+            config["api_key"] = _clave_openai()
         ChromaDB_VectorStore.__init__(self, config=config)
         OpenAI_Chat.__init__(self, config=config)
 
 
 def get_vanna() -> AirBI_Vanna:
     """Instancia conectada al SQLite del demo."""
+    print(f"[vanna] clave OpenAI: {OPENAI_KEY_ACTIVA}")
     vn = AirBI_Vanna()
     vn.connect_to_sqlite(str(DB_PATH))
     return vn
